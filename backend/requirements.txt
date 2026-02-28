@@ -5,7 +5,7 @@
 fastapi>=0.109.0
 uvicorn[standard]>=0.27.0
 starlette>=0.35.0
-python-multipart>=0.0.6
+python-multipart>=0.0.9
 
 # Database - Supabase
 supabase>=2.3.0
