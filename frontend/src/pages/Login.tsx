@@ -9,6 +9,7 @@ import {
   Shield,
   Zap,
   BarChart3,
+  AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/useAuth';
 import toast from 'react-hot-toast';
@@ -20,7 +21,7 @@ export const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const navigate = useNavigate();
-  const { signIn } = useAuth();
+  const { signIn, connectionError } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,8 +50,24 @@ export const Login = () => {
 
   return (
     <div className="min-h-screen flex">
+      {/* Connection Error Banner */}
+      {connectionError && (
+        <div className="fixed top-0 left-0 right-0 bg-amber-500 text-amber-950 px-4 py-3 z-50 flex items-center justify-center gap-2">
+          <AlertTriangle className="h-5 w-5" />
+          <span className="text-sm font-medium">{connectionError}</span>
+          <a 
+            href="https://supabase.com/dashboard" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="underline ml-2 font-semibold"
+          >
+            Open Supabase Dashboard
+          </a>
+        </div>
+      )}
+      
       {/* Left Side - Branding */}
-      <div className="hidden lg:flex lg:w-[55%] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
+      <div className={`hidden lg:flex lg:w-[55%] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden ${connectionError ? 'pt-12' : ''}`}>
         {/* Subtle grid pattern */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:64px_64px]" />
         

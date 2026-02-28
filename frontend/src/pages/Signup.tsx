@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Loader2,
   Check,
+  AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/useAuth';
 import toast from 'react-hot-toast';
@@ -23,7 +24,7 @@ export const Signup = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const { signUp } = useAuth();
+  const { signUp, connectionError } = useAuth();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -51,16 +52,19 @@ export const Signup = () => {
 
     setIsLoading(true);
     try {
-      const { error } = await signUp(email, password, {
+      const { error, needsEmailConfirmation } = await signUp(email, password, {
         full_name: fullName,
         company_name: companyName,
       });
       
       if (error) {
         toast.error(error.message || 'Failed to create account');
-      } else {
-        toast.success('Account created! Please check your email to verify.');
+      } else if (needsEmailConfirmation) {
+        toast.success('Account created! Check your email inbox (and spam folder) for verification link.', { duration: 6000 });
         navigate('/login');
+      } else {
+        toast.success('Account created successfully!');
+        navigate('/dashboard');
       }
     } catch {
       toast.error('An unexpected error occurred');
@@ -80,8 +84,24 @@ export const Signup = () => {
 
   return (
     <div className="min-h-screen flex">
+      {/* Connection Error Banner */}
+      {connectionError && (
+        <div className="fixed top-0 left-0 right-0 bg-amber-500 text-amber-950 px-4 py-3 z-50 flex items-center justify-center gap-2">
+          <AlertTriangle className="h-5 w-5" />
+          <span className="text-sm font-medium">{connectionError}</span>
+          <a 
+            href="https://supabase.com/dashboard" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="underline ml-2 font-semibold"
+          >
+            Open Supabase Dashboard
+          </a>
+        </div>
+      )}
+      
       {/* Left Side - Form */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-8 bg-slate-50">
+      <div className={`flex-1 flex items-center justify-center p-6 sm:p-8 bg-slate-50 ${connectionError ? 'pt-16' : ''}`}>
         <div className="w-full max-w-[420px]">
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center justify-center gap-2.5 mb-8">
